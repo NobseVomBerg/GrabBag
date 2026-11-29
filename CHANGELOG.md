@@ -6,6 +6,23 @@ kopiert hat, sieht so, ob sich daran etwas getan hat.
 Releases heißen nach Jahr, Monat und laufender Nummer (`2026.11.0`) und bündeln die Einträge seit dem letzten
 Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhängig voneinander.
 
+## Noch nicht in einem Release
+
+### 2026-11-29
+
+#### Neu
+
+- **home-assistant/sungrow-steuerung:** Neue Automation „Sungrow: Backup-Reserve WR1 vor dem Wechselrichter
+  auffüllen". Ist eine Backup-Reserve gesetzt, lädt ein SH-RT sie selbst mit 8–10 kW aus dem Netz nach, auch
+  im „Akku halten", und kann mit einem ladenden Auto die Phasengrenze deutlich überschreiten. Die Automation
+  lädt 3 Punkte unter der Reserve vorher geregelt bis zur Reserve und stellt danach den vorherigen Modus wieder
+  her (`automations_sungrow.yaml`). Als Ausnahme darf sie mit bis zu „Reserve-Nachladen Leistung" laden,
+  solange die stärkste Phase unter „Reserve-Nachladen Phasengrenze" bleibt: neue Helfer und der
+  Template-Sensor `binary_sensor.reserve_wr1_wird_nachgeladen` (`helfer_sungrow.yaml`), neues Feld `ausnahme`
+  im Skript (`scripts_sungrow.yaml`), „Zwangsladen nachregeln" und „Schutz: Phasenlast" kennen die
+  Ausnahme. Die Dashboard-Karte hat einen Abschnitt „Backup-Reserve WR1" (`karte_akku_steuerung.yaml`).
+  Wer die Dateien schon übernommen hat: Helfer, Skript und beide geänderten Automationen nachziehen.
+
 ## 2026.11.3 (2026-11-21)
 
 ### 2026-11-19

@@ -15,12 +15,16 @@ sungrow_akku_modus:
     und Zwangsladen aus dem Netz. Zwangsladen startet mit der Leistung, die unter
     Budget (Netzbezug inkl. Auto) und Phasengrenze frei ist (bei zwei ladenden Akkus
     je die Hälfte), höchstens mit der gewünschten Leistung; ''Sungrow: Zwangsladen
-    nachregeln'' passt sie danach laufend an. Abgelehnt wird nur unter 500 W oder
-    wenn der Ziel-SoC erreicht ist. Register: 13050 EMS-Modus, 13051 Befehl, 13052
-    Leistung. WICHTIG (Befund 22.10.2026): Der EMS-Modus (Register 13050) gleichen
-    beide WR untereinander ab, Befehl und Leistung gelten je WR. Normalbetrieb setzt
-    deshalb beide WR zurueck; Halten/Zwangsladen bringt den anderen WR mit in den
-    Forced mode (er haelt dann, ausser er laedt selbst).'
+    nachregeln'' passt sie danach laufend an. Mit ''Reserve-Ausnahme'' (nur fuer ''Sungrow:
+    Backup-Reserve WR1 vor dem Wechselrichter auffuellen'', Wunsch 29.11.2026) darf
+    zusaetzlich mit bis zu ''Reserve-Nachladen Leistung'' geladen werden, solange
+    die staerkste Phase unter ''Reserve-Nachladen Phasengrenze'' bleibt - es gilt
+    der groessere der beiden Werte. Abgelehnt wird nur unter 500 W oder wenn der Ziel-SoC
+    erreicht ist. Register: 13050 EMS-Modus, 13051 Befehl, 13052 Leistung. WICHTIG
+    (Befund 22.10.2026): Der EMS-Modus (Register 13050) gleichen beide WR untereinander
+    ab, Befehl und Leistung gelten je WR. Normalbetrieb setzt deshalb beide WR zurueck;
+    Halten/Zwangsladen bringt den anderen WR mit in den Forced mode (er haelt dann,
+    ausser er laedt selbst).'
   mode: queued
   max: 5
   icon: mdi:home-battery
@@ -54,6 +58,14 @@ sungrow_akku_modus:
           max: 10600
           step: 100
           unit_of_measurement: W
+    ausnahme:
+      name: Reserve-Ausnahme
+      description: 'Nur für Zwangsladen: reicht der Platz unter der Phasengrenze nicht,
+        mit bis zu ''Reserve-Nachladen Leistung'' laden, solange die stärkste Phase
+        unter ''Reserve-Nachladen Phasengrenze'' bleibt.'
+      default: false
+      selector:
+        boolean: {}
   sequence:
   - variables:
       hub: '{{ ''WR1 SungrowSHx'' if wr == ''WR1'' else ''WR2 SungrowSHx'' }}'
@@ -75,13 +87,19 @@ sungrow_akku_modus:
         ''wr1'') ~ ''_akku_modus'', ''Zwangsladen'') else 0) }}'
       frei_w: '{{ [budget_w - (import_w - eigen_w) - 300, (grenze_a - 0.5 - (max_phase_a
         - eigen_w / 690)) * 690] | min }}'
-      p: '{{ (([p_wunsch, frei_w / anzahl] | min) / 100) | round(0, ''floor'') | int
-        * 100 }}'
+      p: '{% set pn = (([p_wunsch, frei_w / anzahl] | min) / 100) | round(0, ''floor'')
+        | int * 100 %}{% if ausnahme | default(false) %}{% set fa = [budget_w - (import_w
+        - eigen_w) - 300, (states(''input_number.reserve_nachladen_phasengrenze'')
+        | float(25) - 0.5 - (max_phase_a - eigen_w / 690)) * 690] | min %}{% set pa
+        = (([states(''input_number.reserve_nachladen_leistung'') | float(2000), fa
+        / anzahl] | min) / 100) | round(0, ''floor'') | int * 100 %}{{ [pn, pa] |
+        max }}{% else %}{{ pn }}{% endif %}'
       fehler: '{% if modus != ''laden'' %}{% elif soc >= ziel_soc %}{{ wr }} hat das
         Ziel von {{ ziel_soc | int }} % schon erreicht ({{ soc }} %).{% elif p < 500
         %}Nur {{ [p, 0] | max }} W frei: Netzbezug {{ import_w | int }} W bei Budget
         {{ budget_w | int }} W, stärkste Phase {{ max_phase_a }} A bei Grenze {{ grenze_a
-        | int }} A.{% endif %}'
+        | int }} A{{ '' (Ausnahme '' ~ states(''input_number.reserve_nachladen_phasengrenze'')
+        | int ~ '' A)'' if ausnahme | default(false) else '''' }}.{% endif %}'
       hub_x: '{{ ''WR2 SungrowSHx'' if wr == ''WR1'' else ''WR1 SungrowSHx'' }}'
       geraet_x: '{{ 2 if wr == ''WR1'' else 1 }}'
       modus_x: '{{ states(''sensor.'' ~ (''wr2'' if wr == ''WR1'' else ''wr1'') ~

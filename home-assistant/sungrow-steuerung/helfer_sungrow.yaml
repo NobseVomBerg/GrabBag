@@ -71,6 +71,25 @@ input_number:
     mode: slider
     unit_of_measurement: "%"
     icon: mdi:battery-lock-open
+  # Ausnahme für "Backup-Reserve WR1 vor dem Wechselrichter auffüllen": reicht der Platz unter
+  # netz_phasengrenze nicht, darf mit bis zu reserve_nachladen_leistung geladen werden, solange die
+  # stärkste Phase unter reserve_nachladen_phasengrenze bleibt (es gilt der größere Wert)
+  reserve_nachladen_phasengrenze:   # z. B. 30 A
+    name: Reserve-Nachladen Phasengrenze
+    min: 25
+    max: 32
+    step: 1
+    mode: box
+    unit_of_measurement: A
+    icon: mdi:fuse-alert
+  reserve_nachladen_leistung:       # z. B. 2000 W
+    name: Reserve-Nachladen Leistung
+    min: 500
+    max: 5000
+    step: 100
+    mode: box
+    unit_of_measurement: W
+    icon: mdi:battery-charging-low
 
 template:
   - sensor:
@@ -106,3 +125,15 @@ template:
         state: >-
           {{ ([states('sensor.meter_phase_a_active_power') | float(0), states('sensor.meter_phase_b_active_power') | float(0),
                states('sensor.meter_phase_c_active_power') | float(0)] | max / 230) | round(1) }}
+  - binary_sensor:
+      # an, solange "Backup-Reserve WR1 vor dem Wechselrichter auffüllen" lädt: Nachregeln und Notbremse
+      # wenden dann die Ausnahme-Grenze an
+      - name: Reserve WR1 wird nachgeladen
+        unique_id: reserve_wr1_wird_nachgeladen
+        state: >-
+          {{ is_state('sensor.wr1_akku_modus', 'Zwangsladen')
+             and not is_state('sensor.wr2_akku_modus', 'Zwangsladen')
+             and is_state('input_boolean.netzladen_durch_automatik', 'off')
+             and is_number(states('sensor.battery_level'))
+             and is_number(states('sensor.reserved_soc_for_backup'))
+             and states('sensor.battery_level') | float < states('sensor.reserved_soc_for_backup') | float }}

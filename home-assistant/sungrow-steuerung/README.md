@@ -16,6 +16,14 @@ hervorgehoben (card_mod).*
 - **Ziel-SoC:** Jeder Wechselrichter hört am Ziel auf und geht ins Halten oder in den Normalbetrieb zurück.
 - **Neustart:** Nach einem Neustart von Home Assistant läuft kein Zwangsladen unbeaufsichtigt weiter.
 - **Backup-Reserve:** Regler in HA und Register im Wechselrichter bleiben in beide Richtungen synchron.
+- **Reserve vor dem Wechselrichter auffüllen:** Ist eine Backup-Reserve gesetzt, lädt ein SH-RT sie selbst aus
+  dem Netz nach, wenn der Akku einige Punkte darunter fällt: mit 8–10 kW und auch im „Akku halten". Zusammen mit
+  einem ladenden Auto kann das die Phasengrenze deutlich überschreiten (beobachtet: 20 kW Netzbezug, 33 A auf der
+  stärksten Phase). Die Automation kommt dem zuvor: Liegt der Akku 3 Punkte unter der Reserve, lädt sie ihn
+  geregelt bis zur Reserve und schaltet danach in den vorherigen Modus zurück.
+  Reicht der Platz unter der Phasengrenze nicht, darf sie als Ausnahme trotzdem mit bis zu „Reserve-Nachladen
+  Leistung" laden (z. B. 2 kW), solange die stärkste Phase unter „Reserve-Nachladen Phasengrenze" bleibt
+  (z. B. 30 A). Ein Wechselrichter mit 0 % Reserve lädt nicht selbst nach.
 - **Preis-Automatik:** setzt den [Ladeplan](../ladeplan/) um und lässt echten PV-Überschuss trotz Halten in den Akku.
   Scheitert das Laden an Budget oder Phasengrenze (z. B. weil ein Auto lädt), versucht sie es alle 5 Minuten erneut.
 
@@ -23,11 +31,11 @@ hervorgehoben (card_mod).*
 
 | Datei | Inhalt |
 |---|---|
-| `automations_sungrow.yaml` | 8 Automationen: Nachregeln, Notbremsen, Ziel-SoC, Neustart, Halten beenden, Backup-Reserve |
+| `automations_sungrow.yaml` | 9 Automationen: Nachregeln, Notbremsen, Ziel-SoC, Neustart, Halten beenden, Backup-Reserve setzen und vor dem Wechselrichter auffüllen |
 | `automations_preis_automatik.yaml` | 3 Automationen der Preis-Automatik (braucht [../ladeplan/](../ladeplan/)) |
 | `scripts_sungrow.yaml` | `sungrow_akku_modus`: Modus eines Wechselrichters schalten, mit Prüfung der Übernahme |
-| `helfer_sungrow.yaml` | Helfer und die Template-Sensoren „WR1/WR2 Akku-Modus" und „Netz max Phasenstrom" |
-| `karte_akku_steuerung.yaml` | die Dashboard-Karte aus dem Bild |
+| `helfer_sungrow.yaml` | Helfer und die Template-Sensoren „WR1/WR2 Akku-Modus", „Netz max Phasenstrom" und „Reserve WR1 wird nachgeladen" |
+| `karte_akku_steuerung.yaml` | die Dashboard-Karte aus dem Bild, dazu ein Abschnitt zur Backup-Reserve WR1 (nicht im Bild) |
 
 Voraussetzung sind die Modbus-Sensoren aus [../sungrow-modbus/](../sungrow-modbus/). Was jede Datei sonst braucht,
 steht in ihrem Kopf.

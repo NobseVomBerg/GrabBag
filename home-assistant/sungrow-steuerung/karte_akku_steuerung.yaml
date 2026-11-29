@@ -1,4 +1,5 @@
-# Dashboard-Karte "Akku-Steuerung": Grenzwerte, Zustand je WR, Tasten für die drei Modi - Karte hinzufügen -> Manuell.
+# Dashboard-Karte "Akku-Steuerung": Grenzwerte, Zustand je WR, Tasten für die drei Modi, Backup-Reserve WR1 -
+# Karte hinzufügen -> Manuell.
 # Aus https://github.com/NobseVomBerg/GrabBag - MIT-Lizenz, ohne Gewähr.
 # Die Tasten rufen script.sungrow_akku_modus; card_mod (HACS) hebt die aktive Taste hervor.
 
@@ -150,3 +151,24 @@ cards:
       style: "ha-card {\n  {% if is_state('sensor.wr2_akku_modus', 'Normalbetrieb') %}\n  background-color: rgba(255, 193,\
         \ 7, 0.22);\n  border: 1px solid rgb(255, 193, 7);\n  color: rgb(255, 193, 7);\n  --card-mod-icon-color: rgb(255,\
         \ 193, 7);\n  --state-icon-color: rgb(255, 193, 7);\n  {% endif %}\n}\n"
+- type: entities
+  title: Backup-Reserve WR1
+  show_header_toggle: false
+  entities:
+  - entity: input_number.backup_reserve_wr1
+    name: Reserve
+  - entity: sensor.reserved_soc_for_backup
+    name: Im Wechselrichter
+  - type: section
+    label: Vor dem Wechselrichter auffüllen (ab 3 Punkte unter Reserve)
+  - entity: binary_sensor.reserve_wr1_wird_nachgeladen
+    name: Wird gerade nachgeladen
+  - entity: input_number.reserve_nachladen_leistung
+    name: 'Ausnahme: Leistung'
+  - entity: input_number.reserve_nachladen_phasengrenze
+    name: 'Ausnahme: bis Phasenstrom'
+  - type: attribute
+    entity: automation.sungrow_backup_reserve_wr1_vor_dem_wechselrichter_auffullen
+    attribute: last_triggered
+    name: Zuletzt nachgeladen
+    format: relative

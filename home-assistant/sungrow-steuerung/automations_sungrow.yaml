@@ -9,6 +9,9 @@
 #   - Zwangsladen nach HA-Neustart beenden: kein unbeaufsichtigtes Laden nach einem Neustart
 #   - Akku halten beenden: Halten fürs Autoladen bzw. manuelles Halten wieder aufheben
 #   - Backup-Reserve WR1 setzen / übernehmen: Regler <-> Register 13100 synchron halten
+#   - Backup-Reserve WR1 vor dem Wechselrichter auffüllen: WR1 lädt seine Reserve sonst selbst mit voller
+#     Leistung aus dem Netz nach, auch im Halten. Die Automation lädt vorher geregelt unter den Grenzen
+#     (mit Ausnahme: bis "Reserve-Nachladen Leistung", solange die Phase unter "Reserve-Nachladen Phasengrenze" bleibt)
 #
 # Braucht:
 #   - Modbus-Sensoren aus ../sungrow-modbus/ (WR1 mit Netzzähler, WR2 ohne)
@@ -31,7 +34,10 @@
     je Akku. Unter 300 W wird auf 0 W gestellt (Akku wartet im Zwangslade-Modus und
     lädt weiter, sobald wieder Luft ist). Schreibt nur Register 13052 (Leistung).
     Netzbezug und Phasenströme kommen vom Netzzähler, die PV ist dort schon abgezogen:
-    frei = Budget + PV - Haus - Auto.'
+    frei = Budget + PV - Haus - Auto. Ausnahme Reserve-Nachladen (binary_sensor.reserve_wr1_wird_nachgeladen,
+    Wunsch 29.11.2026): reicht der Platz unter der Grenze nicht, darf WR1 mit bis
+    zu ''Reserve-Nachladen Leistung'' laden, solange die stärkste Phase unter ''Reserve-Nachladen
+    Phasengrenze'' bleibt - es gilt der größere Wert.'
   triggers:
   - trigger: time_pattern
     seconds: /30
@@ -45,6 +51,13 @@
     above: input_number.netz_phasengrenze
     for:
       seconds: 5
+  - trigger: numeric_state
+    entity_id: sensor.netz_max_phasenstrom
+    above: input_number.reserve_nachladen_phasengrenze
+    for:
+      seconds: 5
+    note: 'Ausnahme Reserve-Nachladen: sofort zuruecknehmen, wenn auch die hoehere
+      Grenze ueberschritten ist'
   conditions:
   - condition: or
     conditions:
@@ -66,9 +79,17 @@
         phase = (states(''input_number.netz_phasengrenze'') | float(25) - 0.5 - (states(''sensor.netz_max_phasenstrom'')
         | float(99) - eigen_w / 690)) * 690 %}{{ [[budget, phase] | min, 0] | max
         }}'
-      soll: '{% set p = (([states(''input_number.zwangsladen_leistung'') | float(5000),
-        frei_w / ((1 if lade1 else 0) + (1 if lade2 else 0))] | min) / 100) | round(0,
-        ''floor'') | int * 100 %}{{ p if p >= 300 else 0 }}'
+      frei_aus_w: '{% if is_state(''binary_sensor.reserve_wr1_wird_nachgeladen'',
+        ''on'') %}{% set budget = states(''input_number.ladebudget_gesamt'') | float(15000)
+        - (states(''sensor.import_power'') | float(99999) - eigen_w) - 300 %}{% set
+        phase = (states(''input_number.reserve_nachladen_phasengrenze'') | float(25)
+        - 0.5 - (states(''sensor.netz_max_phasenstrom'') | float(99) - eigen_w / 690))
+        * 690 %}{{ [[budget, phase] | min, 0] | max }}{% else %}0{% endif %}'
+      soll: '{% set n = (1 if lade1 else 0) + (1 if lade2 else 0) %}{% set p = (([states(''input_number.zwangsladen_leistung'')
+        | float(5000), frei_w / n] | min) / 100) | round(0, ''floor'') | int * 100
+        %}{% set pa = (([states(''input_number.reserve_nachladen_leistung'') | float(2000),
+        frei_aus_w / n] | min) / 100) | round(0, ''floor'') | int * 100 %}{% set p
+        = [p, pa] | max %}{{ p if p >= 300 else 0 }}'
   - if:
     - condition: template
       value_template: '{{ lade1 and (soll - states(''sensor.battery_forced_charge_discharge_power'')
@@ -99,13 +120,20 @@
   alias: 'Sungrow Schutz: Phasenlast'
   description: 'Notbremse: Beendet Zwangsladen, wenn eine Phase am eigenen Zähler
     45 Sekunden über der Grenze liegt - obwohl ''Zwangsladen nachregeln'' die Leistung
-    schon zurücknimmt.'
+    schon zurücknimmt. Beim Reserve-Nachladen von WR1 (binary_sensor.reserve_wr1_wird_nachgeladen,
+    Wunsch 29.11.2026) gilt stattdessen ''Reserve-Nachladen Phasengrenze''.'
   triggers:
   - trigger: numeric_state
     entity_id: sensor.netz_max_phasenstrom
     above: input_number.netz_phasengrenze
     for:
       seconds: 45
+  - trigger: numeric_state
+    entity_id: sensor.netz_max_phasenstrom
+    above: input_number.reserve_nachladen_phasengrenze
+    for:
+      seconds: 45
+    note: 'Reserve-Nachladen: hoehere Grenze ueberschritten'
   conditions:
   - condition: or
     conditions:
@@ -125,7 +153,24 @@
       - condition: state
         entity_id: sensor.wr2_ems_mode_selection
         state: Forced mode
+  - condition: or
+    alias: Ueber der gueltigen Grenze (beim Reserve-Nachladen die hoehere)
+    conditions:
+    - condition: numeric_state
+      entity_id: sensor.netz_max_phasenstrom
+      above: input_number.reserve_nachladen_phasengrenze
+    - condition: and
+      conditions:
+      - condition: state
+        entity_id: binary_sensor.reserve_wr1_wird_nachgeladen
+        state: 'off'
+      - condition: numeric_state
+        entity_id: sensor.netz_max_phasenstrom
+        above: input_number.netz_phasengrenze
   actions:
+  - variables:
+      grenze_a: '{{ (states(''input_number.reserve_nachladen_phasengrenze'') if is_state(''binary_sensor.reserve_wr1_wird_nachgeladen'',
+        ''on'') else states(''input_number.netz_phasengrenze'')) | int }}'
   - if:
     - condition: and
       conditions:
@@ -158,7 +203,7 @@
     data:
       title: 'Zwangsladen beendet: Phasenlast'
       message: Stärkste Phase {{ states('sensor.netz_max_phasenstrom') }} A über {{
-        states('input_number.netz_phasengrenze') | int }} A.
+        grenze_a }} A.
       notification_id: sungrow_schutz_phasenlast
   mode: single
 - id: sungrow_schutz_budget
@@ -647,3 +692,122 @@
     data:
       value: '{{ states(''sensor.reserved_soc_for_backup'') | int }}'
   mode: single
+- id: sungrow_reserve_wr1_auffuellen
+  alias: 'Sungrow: Backup-Reserve WR1 vor dem Wechselrichter auffüllen'
+  description: 'WR1 füllt seine Backup-Reserve (Register 13100, Regler ''Backup-Reserve
+    WR1'') selbst aus dem Netz auf, wenn der Akku einige Prozent darunter fällt -
+    mit 8-10 kW und auch während ''Akku halten'' (28.11.2026 04:57 ab 5,5 %, 29.11.2026
+    04:22 ab 6,6 %; zusammen mit dem Auto 33 A auf der stärksten Phase). Diese Automation
+    kommt dem zuvor (Wunsch 29.11.2026): Liegt der Akku 3 Punkte unter der Reserve
+    (bei 10 % also unter 7 %), lädt er gerade nicht und hat die Preis-Automatik ihn
+    nicht schon geladen, wird WR1 bis zur Reserve zwangsgeladen. Die Leistung richtet
+    sich nach dem, was unter Phasengrenze und Budget frei ist (Start im Skript, danach
+    ''Sungrow: Zwangsladen nachregeln''). Ausnahme (Wunsch 29.11.2026): reicht der
+    Platz unter ''Netz Phasengrenze'' (25 A) nicht, wird trotzdem mit bis zu ''Reserve-Nachladen
+    Leistung'' (2 kW) geladen, solange die stärkste Phase unter ''Reserve-Nachladen
+    Phasengrenze'' (30 A) bleibt; das erkennen Nachregeln und ''Sungrow Schutz: Phasenlast''
+    an binary_sensor.reserve_wr1_wird_nachgeladen. Ist auch so weniger als 500 W frei,
+    wird alle 5 min erneut geprüft. Danach zurück in den vorherigen Modus: Halten
+    bei manuellem Halten, Autoladen-Schutz oder Halten durch den Plan, sonst Normalbetrieb.
+    Weiteres Laden macht die Preis-Automatik; sie behandelt dieses Laden als manuelles
+    Zwangsladen und lässt es in Ruhe. Hat jemand anderes den Modus inzwischen geändert
+    (Schutz-Automationen, Hand), wird nichts zurückgestellt. WR2 hat 0 % Reserve und
+    lädt nicht selbst nach.'
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.battery_level
+    value_template: '{{ state.state | float(100) + 3 }}'
+    below: sensor.reserved_soc_for_backup
+    for:
+      minutes: 1
+    note: Akku-SoC + 3 unter der Reserve, d. h. 3 Punkte darunter
+  - trigger: time_pattern
+    minutes: /5
+    seconds: 50
+    note: Erneut versuchen, wenn vorher keine Leistung frei war (z. B. Auto lädt)
+  conditions:
+  - condition: numeric_state
+    alias: Akku mehr als 3 Punkte unter der Reserve
+    entity_id: sensor.battery_level
+    value_template: '{{ state.state | float(100) + 3 }}'
+    below: sensor.reserved_soc_for_backup
+  - condition: numeric_state
+    alias: Reserve gesetzt
+    entity_id: sensor.reserved_soc_for_backup
+    above: 3
+  - condition: state
+    alias: Keine andere Ladung läuft (Plan oder von Hand)
+    entity_id:
+    - sensor.wr1_akku_modus
+    - sensor.wr2_akku_modus
+    state:
+    - Normalbetrieb
+    - Akku halten
+  - condition: numeric_state
+    alias: Akku lädt nicht schon (PV-Überschuss oder der Wechselrichter selbst)
+    entity_id: sensor.battery_charging_power
+    below: 200
+  - condition: template
+    alias: Mindestens 500 W frei unter Budget und Reserve-Nachladen Phasengrenze (sonst
+      lehnt das Skript ab)
+    value_template: '{{ [states(''input_number.ladebudget_gesamt'') | float(15000)
+      - states(''sensor.import_power'') | float(99999) - 300, (states(''input_number.reserve_nachladen_phasengrenze'')
+      | float(25) - 0.5 - states(''sensor.netz_max_phasenstrom'') | float(99)) * 690]
+      | min >= 500 }}'
+  actions:
+  - variables:
+      ziel: '{{ states(''sensor.reserved_soc_for_backup'') | float(10) }}'
+      manuell_gehalten: '{{ is_state(''sensor.wr1_akku_modus'', ''Akku halten'') and
+        is_state(''binary_sensor.akku_schutz_autoladen'', ''off'') and is_state(''input_boolean.akku_halten_durch_plan'',
+        ''off'') }}'
+  - action: script.sungrow_akku_modus
+    data:
+      wr: WR1
+      modus: laden
+      ausnahme: true
+  - wait_template: '{{ is_state(''sensor.wr1_akku_modus'', ''Zwangsladen'') }}'
+    timeout:
+      seconds: 90
+    continue_on_timeout: false
+  - wait_template: '{{ states(''sensor.battery_level'') | float(0) >= ziel or states(''sensor.wr1_akku_modus'')
+      in [''Normalbetrieb'', ''Akku halten'', ''Zwangsentladen''] }}'
+    timeout:
+      hours: 4
+    continue_on_timeout: true
+    alias: Warten bis Reserve erreicht oder jemand anderes den Modus geändert hat
+  - if:
+    - condition: not
+      conditions:
+      - condition: state
+        entity_id: sensor.wr1_akku_modus
+        state:
+        - Normalbetrieb
+        - Akku halten
+        - Zwangsentladen
+    - condition: state
+      entity_id: input_boolean.netzladen_durch_automatik
+      state: 'off'
+    then:
+    - if:
+      - condition: or
+        conditions:
+        - '{{ manuell_gehalten }}'
+        - condition: state
+          entity_id: binary_sensor.akku_schutz_autoladen
+          state: 'on'
+        - condition: state
+          entity_id: input_boolean.akku_halten_durch_plan
+          state: 'on'
+      then:
+      - action: script.sungrow_akku_modus
+        data:
+          wr: WR1
+          modus: halten
+      else:
+      - action: script.sungrow_akku_modus
+        data:
+          wr: WR1
+          modus: normal
+    alias: Zurück in den vorherigen Modus, wenn das Laden noch uns gehört
+  mode: single
+  max_exceeded: silent
