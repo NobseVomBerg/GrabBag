@@ -1,0 +1,32 @@
+{
+  "providers": {
+    "anthropic": {
+      "apiKey": "${NANOBOT_ANTHROPIC_API_KEY}"
+    }
+  },
+  "modelPresets": {
+    "Sonnet": {
+      "model": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "maxTokens": 16384,
+      "contextWindowTokens": 200000,
+      "reasoningEffort": "medium"
+    },
+    "Haiku": {
+      "model": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "maxTokens": 16384,
+      "contextWindowTokens": 200000,
+      "reasoningEffort": "medium"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "modelPreset": "Sonnet",
+      "idleCompactAfterMinutes": 15
+    }
+  },
+  "tools": {
+    "restrictToWorkspace": false
+  }
+}

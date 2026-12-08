@@ -6,6 +6,17 @@ kopiert hat, sieht so, ob sich daran etwas getan hat.
 Releases heißen nach Jahr, Monat und laufender Nummer (`2026.11.0`) und bündeln die Einträge seit dem letzten
 Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhängig voneinander.
 
+## Unveröffentlicht
+
+### 2026-12-08
+
+#### Neu
+
+- **claude-orchestrator:** Arbeit, die sonst ein Sonnet- oder Haiku-Subagent erledigt, an nanobot abgeben, mit
+  eigenem API-Key oder lokalem Modell (`nanobot-delegation.md`). Dazu der Skill `skills/nanobot-delegate/` mit
+  Aufräum-Skript für alte Delegations-Sessions und eine `config.json`-Vorlage, die den Key aus einer
+  Umgebungsvariablen holt (`nanobot-config-vorlage.json`).
+
 ## 2026.11.4 (2026-11-29)
 
 ### 2026-11-29

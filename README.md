@@ -9,11 +9,11 @@ Kopieren und Anpassen.
 
 | Datei | Worum es geht |
 |---|---|
-| [claude-modell-setup.md](claude-orchestrator/claude-modell-setup.md) | Welches Modell welche Aufgabe übernimmt, `settings.json`, Abschnitt für `CLAUDE.md`, Kosten im Blick behalten |
+| [claude-modell-setup.md](claude-orchestrator/claude-modell-setup.md) | Welches Modell welche Aufgabe übernimmt, `settings.json`, Abschnitt für `CLAUDE.md`, Kosten im Blick behalten, Orchestrator-Vorlage |
 | [claude-agents-vorlage.md](claude-orchestrator/claude-agents-vorlage.md) | Subagents fürs Nachschlagen, für Tests, für fertig geplante Umsetzung und für eigene Dateiformate |
+| [nanobot-delegation.md](claude-orchestrator/nanobot-delegation.md) | Sonnet- und Haiku-Arbeit an nanobot abgeben (eigener API-Key oder lokales Modell): Skill, Config-Vorlage ohne Keys, Deny-Regeln, `CLAUDE.md`-Abschnitt |
 
-Am schnellsten: Gib beide Dateien einer Claude-Session in deinem Projekt
-und lass sie das Setup anpassen. Wie genau, steht in der Setup-Datei.
+Am schnellsten: Gib gewünschte Vorlagen einer Claude-Session in deinem Projekt und lass sie das Setup anpassen. Wie genau, steht in der Setup-Datei.
 
 ### Home Assistant (`home-assistant/`)
 
