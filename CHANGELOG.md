@@ -8,6 +8,16 @@ Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhäng
 
 ## Unveröffentlicht
 
+### 2026-12-22
+
+#### Neu
+
+- **3d-print/schatzkiste:** Neuer Bereich 3D-Druck mit einer parametrischen Schatzkiste als OpenSCAD-Modell
+  (`schatzkiste.scad`, Standardgröße 80 × 50 × 50 mm): gewölbter Deckel, Scharnier mit einem Stück
+  1,75-mm-Filament als Stift, Schnappverschluss, Anschlag für den offenen Deckel. Druckt ohne Stützen und
+  ohne Schrauben. Für Mehrfarbdruck in bis zu vier Farben (Grundfarbe, Bänder, Motiv, Akzente) liegt je Farbe
+  eine STL in `stl/`.
+
 ### 2026-12-08
 
 #### Neu

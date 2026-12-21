@@ -33,6 +33,12 @@ Am schnellsten: Gib gewünschte Vorlagen einer Claude-Session in deinem Projekt 
 
 Mehr dazu in [home-assistant/README.md](home-assistant/README.md).
 
+### 3D-Druck (`3d-print/`)
+
+| Ordner | Worum es geht |
+|---|---|
+| [schatzkiste/](3d-print/schatzkiste/) | Parametrische Schatzkiste in OpenSCAD: mehrfarbig, ohne Stützen und Schrauben, Scharnierstift aus Filament |
+
 ## Änderungen
 
 Was sich wann an welcher Vorlage geändert hat, steht im [CHANGELOG.md](CHANGELOG.md).
