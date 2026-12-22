@@ -36,7 +36,7 @@ Mehrteil-Objekten gehen entsprechend):
    `3-motif` (Herz oder Stern), `4-accents` (Nieten, Schlüsselloch, inneres Motiv).
    Wer weniger Farben hat, gibt mehreren Teilen dasselbe Filament.
 3. Ausrichtung nicht ändern. Stützen aus, 0,2 mm Schichthöhe, 2 Wände und 15 % Füllung reichen.
-4. Für den Scharnierstift 45 mm Filament gerade abschneiden.
+4. Für den Scharnierstift 45 mm Filament gerade abschneiden (oder eine Kupferader, siehe unten).
 
 ![Druckplatte](bilder/druckplatte.png)
 
@@ -70,7 +70,11 @@ Der Verschlusssteg in der Box ist ebenfalls eine Brücke (36 mm), er druckt ohne
 Den Deckel so auf die Box setzen, dass die Scharnierteile ineinandergreifen, und das Filamentstück von der Seite
 durchschieben. In den drei Ösen der Box sitzt der Stift stramm, in den beiden des Deckels dreht er frei.
 
-- Stift rutscht heraus: Enden mit dem Feuerzeug leicht anstauchen oder `pin_fit_tight` verkleinern.
+Statt Filament passt auch eine massive Kupferader mit 2,5 mm² (rund 1,8 mm Durchmesser, z. B. ein Rest
+Installationsleitung). Sie ist steifer, und es muss kein Filament aus dem Drucker genommen werden. Ader gerade ziehen,
+abisolieren, bündig ablängen und die Enden entgraten.
+
+- Stift rutscht heraus: Filamentenden mit dem Feuerzeug leicht anstauchen oder `pin_fit_tight` verkleinern.
 - Stift geht nicht hinein: mit einem 2-mm-Bohrer von Hand nachreiben oder `pin_fit_tight` vergrößern.
 
 ## Anpassen
