@@ -18,6 +18,26 @@ Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhäng
   ohne Schrauben. Für Mehrfarbdruck in bis zu vier Farben (Grundfarbe, Bänder, Motiv, Akzente) liegt je Farbe
   eine STL in `stl/`.
 
+#### Geändert
+
+- **claude-orchestrator:** Neue Aufteilung für Opus 5.6 und Sonnet 5.6 (`claude-modell-setup.md`,
+  `claude-agents-vorlage.md`). Opus 5.6 ersetzt Fable 5.2 im Hauptthread (`high`): bei Artificial Analysis schon
+  auf `low` gleichauf mit Fable `high`, für rund ein Achtel der Kosten. `test-agent` und `implementer-agent`
+  laufen auf Opus `medium` statt Sonnet `max`, Fach-Agents auf Sonnet `medium`, der Scout auf Haiku `medium`.
+  Der Advisor entfällt, weil Claude Code ihn am 5. Januar 2027 abschaltet; Agents, die festhängen, geben die
+  Arbeit an den Hauptthread zurück.
+  Wer das Setup schon übernommen hat: Schritte unter „Umstieg von Fable als Hauptmodell". Nötig ist Claude Code
+  ab 2.1.354.
+- **claude-orchestrator:** nanobot-Preset `Sonnet` auf Sonnet 5.6 (`nanobot-config-vorlage.json`), braucht einen
+  nanobot-Stand ab dem 27.11.2026. Ob ein Agent an nanobot geht, entscheidet jetzt sein `model`, nicht sein Name
+  (`nanobot-delegation.md`, `skills/nanobot-delegate/SKILL.md`).
+  Wer es schon übernommen hat: Skill neu kopieren, Zeile in `~/.claude/CLAUDE.md` und Modell im Preset anpassen.
+
+#### Behoben
+
+- **claude-orchestrator:** Ein `effortLevel` auf oberster Ebene in `~/.claude/settings.json` ignoriert Claude Code
+  für die aktuellen Modelle. Die Vorlage zeigt für diese Datei jetzt `modelSettings`.
+
 ### 2026-12-08
 
 #### Neu

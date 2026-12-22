@@ -1,6 +1,6 @@
 ---
 name: nanobot-delegate
-description: Delegate a well-scoped task (lookup, analysis, clearly specified code change, build/test run) to the local nanobot agent, which runs Sonnet, Haiku or a local model on the owner's API key, then review its result. Use instead of a Sonnet or Haiku subagent (built-in or project agents such as implementer-agent, scout-agent, test-agent), and when the user asks to hand work to nanobot ("an Nanobot delegieren", "lass Nanobot das machen").
+description: Delegate a well-scoped task (lookup, analysis, clearly specified code change, build/test run) to the local nanobot agent, which runs Sonnet, Haiku or a local model on the owner's API key, then review its result. Use instead of a Sonnet or Haiku subagent (built-in, or a project agent whose model is sonnet or haiku, such as scout-agent), and when the user asks to hand work to nanobot ("an Nanobot delegieren", "lass Nanobot das machen").
 ---
 
 # Delegate a task to nanobot
@@ -25,7 +25,7 @@ If the CLAUDE.md does not name them, ask the owner once instead of guessing. `de
 
 ## When to delegate (owner's standing rule)
 
-Work that would otherwise go to a Sonnet or Haiku subagent goes to nanobot instead, with the matching preset. Opus/Fable work (planning, ambiguous decisions, review) stays in Claude Code.
+Work that would otherwise go to a Sonnet or Haiku subagent goes to nanobot instead, with the matching preset. For a project agent, the `model` in its file decides, not its name. Opus/Fable work (planning, ambiguous decisions, review, and agents with `model: opus`) stays in Claude Code.
 
 | Preset | Use for |
 |---|---|

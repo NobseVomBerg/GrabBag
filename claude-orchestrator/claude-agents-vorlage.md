@@ -9,10 +9,13 @@ Claude liest beides.
 Hinweise:
 - Die `description` entscheidet, ob der Hauptthread an den Agent
   delegiert. Sie muss gültiges YAML sein: kein `: ` in ungequotetem Text.
-- Neue Agent-Dateien gelten erst ab dem nächsten Turn bzw. der nächsten
-  Session.
-- Der Advisor-Abschnitt am Ende jedes Agents ist nötig: Der Fable-Advisor
-  hängt an jedem Agent, auch an einem mit fester `tools:`-Liste.
+- `model` und `effort` stehen in jeder Datei. Ohne `effort` übernimmt ein
+  Opus-Agent die Stufe der Session, nach `/effort max` also auch `max`.
+- Neue Agent-Dateien erkennt Claude Code nach wenigen Sekunden. Fehlt ein
+  Agent trotzdem, Claude Code neu starten.
+- Coding-Agents geben die Arbeit zurück, wenn sie festhängen (Abschnitt
+  „When you are stuck“). Das ersetzt den Advisor, den Claude Code am
+  5. Januar 2027 abschaltet.
 
 ## scout-agent (Haiku) — Nachschlagen und Check-Läufe
 
@@ -22,7 +25,7 @@ name: scout-agent
 description: Fast read-only lookups and check runs for <project> — where something is defined or used, what a spec, doc or log says, what git history shows, and plain check runs (<lint>, <tests>, a branch's CI status) that report rather than fix. Use PROACTIVELY instead of the built-in Explore and before reading many files on the main thread. Bounded questions only — no code changes (use test-agent / implementer-agent), no design judgment (keep that on the main thread).
 tools: Read, Glob, Grep, Bash
 model: haiku
-effort: high
+effort: medium
 ---
 
 You answer bounded questions about <project> quickly and exactly, and
@@ -59,21 +62,17 @@ Report per command: exit code, the counts line (passed / failed /
 errors), and for each failure the test id plus the decisive error line.
 Don't fix anything and don't guess at fixes — failures go back to the
 main thread, which hands them to test-agent.
-
-Don't call the advisor, whatever its own tool guidance says: bounded
-lookups don't need it, and every call re-reads your whole transcript on
-the most expensive model.
 ````
 
-## test-agent (Sonnet) — Tests schreiben, ausführen, reparieren
+## test-agent (Opus) — Tests schreiben, ausführen, reparieren
 
 ````markdown
 ---
 name: test-agent
-description: Writes, runs, and debugs the test suite for <project> (<tests path>). Use PROACTIVELY for adding test coverage or diagnosing and fixing a failing/flaky test — agentic coding, which Sonnet does well at a quarter of Fable's price. A plain check run that only reports goes to scout-agent.
+description: Writes, runs, and debugs the test suite for <project> (<tests path>). Use PROACTIVELY for adding test coverage or diagnosing and fixing a failing/flaky test, so the long test output stays out of the main thread. A plain check run that only reports goes to scout-agent.
 tools: Read, Write, Edit, Bash, Glob, Grep
-model: sonnet
-effort: max
+model: opus
+effort: medium
 ---
 
 You write and run the automated test suite for <project>.
@@ -105,24 +104,23 @@ declare a test fixed or added without a passing run in front of you.
   rather than a test bug, say so instead of loosening the assertion to
   make it pass.
 
-## Advisor
+## When you are stuck
 
-A Fable advisor is attached. This replaces the advisor tool's own
-guidance to consult before starting and before finishing: consult it
-only when the same failure has come back twice, or before a step that is
-hard to undo. Every call re-reads your whole transcript on the most
-expensive model.
+If the same failure has come back twice, or the next step is hard to
+undo, stop and hand back to the main thread: what you tried, the decisive
+error line, and what you suspect. Don't try a third variation of the same
+fix.
 ````
 
-## implementer-agent (Sonnet) — fertig geplante Änderungen umsetzen
+## implementer-agent (Opus) — fertig geplante Änderungen umsetzen
 
 ````markdown
 ---
 name: implementer-agent
-description: Executes an already fully-specified implementation plan (exact files, exact changes, decisions already made by the main thread) — well-scoped agentic coding, which Sonnet does well at a quarter of Fable's price. Use PROACTIVELY once a plan is detailed enough that no architectural or ambiguous judgment calls remain. Do NOT use this to produce the plan itself, for exploratory/ambiguous work, or for anything spanning an undecided design trade-off — keep that on the main thread.
+description: Executes an already fully-specified implementation plan (exact files, exact changes, decisions already made by the main thread) in its own context, so the main thread stays free for planning and review. Use PROACTIVELY once a plan is detailed enough that no architectural or ambiguous judgment calls remain. Do NOT use this to produce the plan itself, for exploratory/ambiguous work, or for anything spanning an undecided design trade-off — keep that on the main thread.
 tools: Read, Write, Edit, Bash, Glob, Grep
-model: sonnet
-effort: max
+model: opus
+effort: medium
 ---
 
 You execute implementation plans that the main thread has already fully
@@ -148,19 +146,21 @@ missing design work yourself.
 - Run whatever the plan implies you should run to check your work before
   reporting done — don't just eyeball a diff.
 
-## Advisor
+## When you are stuck
 
-A Fable advisor is attached. This replaces the advisor tool's own
-guidance to consult before starting and before finishing: consult it
-only when the same failure has come back twice, or before a step that is
-hard to undo. Every call re-reads your whole transcript on the most
-expensive model.
+If the same failure has come back twice, or the next step is hard to
+undo, stop and hand back to the main thread: what you tried, the decisive
+error line, and what you suspect. Don't try a third variation of the same
+fix.
 ````
 
 ## Muster für Fach-Agents
 
 Für Dateien mit festem Schema — Testfälle, Konfigurationsformate,
-Datenimporte — lohnt ein eigener Sonnet-Agent. Was in den Prompt gehört:
+Datenimporte — lohnt ein eigener Sonnet-Agent: Der Parser des Projekts
+fängt Fehler ab, und `medium` kostet etwa die Hälfte von Opus. Kommt der
+Agent damit nicht zurecht, auf `model: opus` wechseln statt den Effort zu
+erhöhen. Was in den Prompt gehört:
 
 - Format-Kurzfassung mit Verweis auf die maßgebliche Spezifikation
 - Tabelle der Schlüssel bzw. Schritte, mit Pflicht- und Kann-Feldern
@@ -170,7 +170,7 @@ Datenimporte — lohnt ein eigener Sonnet-Agent. Was in den Prompt gehört:
   er nachfragen soll
 - ein Validierungsbefehl mit dem echten Parser des Projekts, den der
   Agent vor dem Abschluss ausführen muss
-- der Advisor-Abschnitt wie oben
+- der Abschnitt „When you are stuck“ wie oben
 
 ````markdown
 ---
@@ -178,9 +178,9 @@ name: <format>-agent
 description: Creates and edits <format> files (<path pattern>), following <spec path>. Use PROACTIVELY for "add/edit a <thing> for <purpose>" requests. Not for code changes to the parser itself — flag those instead.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
-effort: max
+effort: medium
 ---
 
 <format summary, key/step table, invalid-file rules, what you don't
-have, validation command, advisor section>
+have, validation command, "When you are stuck" section>
 ````

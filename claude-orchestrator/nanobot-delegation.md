@@ -19,6 +19,20 @@ Zum Setup gehören:
 Die Pfade zur nanobot-Installation und die Aufteilung auf die Modelle
 stehen nur in `CLAUDE.md`. Der Skill ist auf allen Rechnern gleich.
 
+## Welche Arbeit an nanobot geht
+
+Es entscheidet das Modell des Agents: Was auf Sonnet oder Haiku laufen
+würde, geht an nanobot, Opus-Agents bleiben in Claude Code. Im
+[Modell-Setup](claude-modell-setup.md) laufen `test-agent` und
+`implementer-agent` seit Opus 5.6 auf Opus. Für sie gibt es zwei Wege:
+
+- **Auf Opus lassen** (Standard): bessere Ergebnisse, belastet das
+  Abo-Kontingent.
+- **Auf `model: sonnet` stellen:** Coding läuft über nanobot und schont
+  das Kontingent. Dafür kostet es API-Guthaben, und Sonnet `medium` liegt
+  bei Coding-Aufgaben hinter Opus. Sinnvoll, wenn das Kontingent
+  regelmäßig vor dem Zurücksetzen aufgebraucht ist.
+
 ## Schritt 1: nanobot installieren
 
 nanobot nach seiner README in einen eigenen Ordner installieren, mit
@@ -53,12 +67,17 @@ Variablen).
 
 Die Vorlage enthält nur, was die Delegation braucht:
 
-- Presets `Sonnet` und `Haiku` mit `reasoningEffort` `medium` und
-  16.384 Ausgabe-Tokens;
+- Presets `Sonnet` (Sonnet 5.6) und `Haiku` (Haiku 5.5) mit
+  `reasoningEffort` `medium` und 16.384 Ausgabe-Tokens;
 - `tools.restrictToWorkspace: false`, damit nanobot die Projekte unter
   ihrem absoluten Pfad erreicht. Der nanobot-Workspace bleibt
   `~/.nanobot/workspace`;
 - `idleCompactAfterMinutes: 15` (der Standard), siehe Stolperfallen.
+
+Sonnet 5.6 braucht einen nanobot-Stand ab dem 27. November 2026 (Commit
+`b50f23b13`). Das Modell lehnt Anfragen ab, deren früherer Verlauf
+nachträglich gekürzt wurde, und erst seit diesem Stand schickt nanobot
+die nötige Option mit. Geprüft am Quellcode, nicht mit einem Lauf.
 
 Gibt es schon eine `config.json`, die Abschnitte von Hand übernehmen und
 dort jeden Key durch `${…}` ersetzen. Eine echte `config.json` nie in
@@ -116,7 +135,7 @@ Preset geht.
 **Rechner ohne lokales Modell:**
 
 ```markdown
-- Arbeit, die sonst an einen Sonnet- oder Haiku-Subagenten ginge (auch Projekt-Agenten wie implementer-agent, scout-agent, test-agent), delegierst du über den Skill `nanobot-delegate` an nanobot (Presets `Sonnet`/`Haiku`, API-Key statt Abo). nanobot liegt in `C:\Projects\nanobot`. Ausnahmen und Kontext-Check stehen im Skill; Planung, offene Entscheidungen und Review bleiben bei dir. Diese Regel geht projektspezifischen Model-Routing-Regeln für Sonnet/Haiku vor.
+- Arbeit, die sonst an einen Sonnet- oder Haiku-Subagenten ginge (auch Projekt-Agenten mit `model: sonnet` oder `model: haiku`, z. B. scout-agent), delegierst du über den Skill `nanobot-delegate` an nanobot (Presets `Sonnet`/`Haiku`, API-Key statt Abo). nanobot liegt in `C:\Projects\nanobot`. Ausnahmen und Kontext-Check stehen im Skill; Planung, offene Entscheidungen und Review bleiben bei dir. Diese Regel geht projektspezifischen Model-Routing-Regeln für Sonnet/Haiku vor. Agenten mit `model: opus` bleiben in Claude Code.
 ```
 
 **Rechner mit lokalem Modell** — zusätzlich:
