@@ -6,7 +6,7 @@ Kopieren und Anpassen.
 ## Inhalt
 
 ### Claude Code: Modelle und Agents (`claude-orchestrator/`)
-
+20261222 Update auf Claude Opus/Sonnet 5.6
 | Datei | Worum es geht |
 |---|---|
 | [claude-modell-setup.md](claude-orchestrator/claude-modell-setup.md) | Welches Modell welche Aufgabe übernimmt, `settings.json`, Abschnitt für `CLAUDE.md`, Kosten im Blick behalten, Orchestrator-Vorlage |
