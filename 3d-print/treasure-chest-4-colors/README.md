@@ -3,7 +3,11 @@
 Kleine Schatzkiste mit gewölbtem Deckel als OpenSCAD-Modell. Standardgröße 80 × 50 × 50 mm, alle Maße sind
 Parameter. Gedacht für Mehrfarbdruck mit einem Filamentwechsler (z. B. Bambu Lab AMS), druckt aber auch einfarbig.
 
-![Gedruckte Kiste in Hellblau mit schwarzen Bändern, orangem Herz und weißen Nieten](bilder/foto-geschlossen.jpg)
+| ![Gedruckte Kiste](bilder/foto-geschlossen.jpg) | ![Modell geschlossen](bilder/geschlossen.png) |
+|:---:|:---:|
+| Gedruckt mit vier Farben PLA | Modell geschlossen |
+| ![Modell offen](bilder/offen.png) | ![Druckplatte](bilder/druckplatte.png) |
+| Modell offen | Druckplatte: Box und Deckel nebeneinander |
 
 - **Nur gedruckte Teile:** keine Schrauben, kein Kleber. Als Scharnierstift dient ein Stück 1,75-mm-Filament.
 - **Ohne Stützen:** Die Box steht aufrecht, der Deckel liegt mit der offenen Seite auf dem Druckbett.
@@ -11,8 +15,6 @@ Parameter. Gedacht für Mehrfarbdruck mit einem Filamentwechsler (z. B. Bambu La
 - **Deckel bleibt offen:** Ein Anschlag am Scharnier hält ihn bei etwa 110°.
 - **Bis zu vier Farben:** Grundfarbe, Bänder mit Schloss, Motiv (Herz oder Stern), Akzente (Nieten, Schlüsselloch,
   inneres Motiv).
-
-![Offene Kiste](bilder/offen.png)
 
 ## Dateien
 
@@ -37,8 +39,6 @@ Mehrteil-Objekten gehen entsprechend):
    Wer weniger Farben hat, gibt mehreren Teilen dasselbe Filament.
 3. Ausrichtung nicht ändern. Stützen aus, 0,2 mm Schichthöhe, 2 Wände und 15 % Füllung reichen.
 4. Für den Scharnierstift 45 mm Filament gerade abschneiden (oder eine Kupferader, siehe unten).
-
-![Druckplatte](bilder/druckplatte.png)
 
 ### Zeit und Filament sparen
 
@@ -81,8 +81,6 @@ abisolieren, bündig ablängen und die Enden entgraten.
 
 `treasure-chest-4-colors.scad` in [OpenSCAD](https://openscad.org/) öffnen (Fenster → Customizer). Eine aktuelle
 Entwicklungsversion rendert das Modell in Sekunden, die Version 2021.01 braucht deutlich länger.
-
-![Vorschau in OpenSCAD mit part = "closed"](bilder/geschlossen.png)
 
 | Parameter | Bedeutung | Standard |
 |---|---|---|
