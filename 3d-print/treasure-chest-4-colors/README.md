@@ -124,8 +124,7 @@ Filament ab:
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), siehe [LICENSE](../LICENSE): Drucken,
 ändern und weitergeben ist erlaubt, solange der Urheber genannt wird, die Nutzung nicht kommerziell ist und
 Bearbeitungen unter derselben Lizenz stehen. Gewerbliche Nutzung, auch der Verkauf von Drucken, nur nach Absprache
-([Issue](https://github.com/NobseVomBerg/GrabBag/issues) genügt als Anfrage). Die Fassung aus Release 2026.12.0
-stand noch unter MIT.
+([Issue](https://github.com/NobseVomBerg/GrabBag/issues) genügt als Anfrage).
 
 Das Modell ist eigenständig in OpenSCAD konstruiert, mit KI-Unterstützung. Die Idee einer
 parametrischen Schatzkiste mit Filament-Scharnier ist verbreitet, etwa bei
