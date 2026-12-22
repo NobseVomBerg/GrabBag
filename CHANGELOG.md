@@ -10,6 +10,13 @@ Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhäng
 
 ### 2026-12-22
 
+#### Neu
+
+- **3d-print/treasure-chest-4-colors:** Fertiges Bambu-Studio-Projekt `treasure-chest-4-colors.3mf` mit
+  zugewiesenen Farben und Druckeinstellungen (Profil für Bambu Lab X2D, 0,4-mm-Düse). Die Standardwerte sind jetzt
+  probegedruckt. Die README vergleicht Druckzeit und Filamentverbrauch (mit zwei Düsen gut 5,5 statt 9 Stunden)
+  und erklärt, was am Druck zu sehen ist.
+
 #### Geändert
 
 - **3d-print:** Der Ordner steht jetzt unter CC BY-NC-SA 4.0 statt MIT (`3d-print/LICENSE`): Namensnennung, keine

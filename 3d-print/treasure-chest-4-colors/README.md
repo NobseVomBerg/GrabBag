@@ -19,11 +19,16 @@ Parameter. Gedacht für Mehrfarbdruck mit einem Filamentwechsler (z. B. Bambu La
 | Datei | Inhalt |
 |---|---|
 | [treasure-chest-4-colors.scad](treasure-chest-4-colors.scad) | Das Modell mit allen Parametern |
+| [treasure-chest-4-colors.3mf](treasure-chest-4-colors.3mf) | Fertiges Bambu-Studio-Projekt in Standardgröße: Farben zugewiesen, Einstellungen gesetzt (Profil für Bambu Lab X2D, 0,4-mm-Düse) |
 | [stl/](stl/) | Fertige Druckdateien in Standardgröße, eine STL je Farbe, Box und Deckel nebeneinander |
 
 ## Drucken
 
-Beschrieben ist der Weg über Bambu Studio; andere Slicer mit Mehrteil-Objekten gehen entsprechend.
+**Am schnellsten mit der 3MF:** in Bambu Studio öffnen, bei Bedarf den eigenen Drucker wählen, die vier PLA-Farben den
+eigenen Filamenten zuordnen, slicen und drucken. Das PETG in der Filamentliste wird nicht gebraucht.
+
+**Mit den STLs**, für andere Slicer oder eigene Maße (beschrieben für Bambu Studio, andere Slicer mit
+Mehrteil-Objekten gehen entsprechend):
 
 1. Alle vier Dateien aus `stl/` gleichzeitig ins Fenster ziehen und die Frage, ob sie als **ein Objekt mit
    mehreren Teilen** geladen werden sollen, mit Ja beantworten. Nur so bleiben die Teile passend zueinander.
@@ -35,14 +40,30 @@ Beschrieben ist der Weg über Bambu Studio; andere Slicer mit Mehrteil-Objekten 
 
 ![Druckplatte](bilder/druckplatte.png)
 
-Zum Druck:
+### Zeit und Filament sparen
 
-- Im Deckel entsteht innen eine flache Decke als Brücke (knapp 40 mm), in der Box der Verschlusssteg als schmale
-  Brücke (36 mm). Beides drucken übliche Drucker mit Bauteilkühlung ohne Stützen.
-- Bänder laufen über die ganze Höhe, deshalb wechselt der Drucker in fast jeder Schicht die Farbe. Das kostet Zeit
-  und Spülmaterial. Ohne Akzentfarbe (Teil `4-accents` bekommt das Filament der Bänder) sind es deutlich weniger
-  Wechsel.
-- Die Deckelwölbung zeigt oben Schichtstufen. Variable Schichthöhe im Slicer glättet sie.
+Die Bänder laufen über die ganze Höhe, deshalb wechselt der Drucker in fast jeder Schicht die Farbe. Den größten Teil
+der Zeit spült er nur die Düse. Werte aus Bambu Studio für die 3MF:
+
+| Variante | Druckzeit | Filament |
+|---|---|---|
+| Wie in der 3MF: vier Farben über eine Düse | gut 9 h | 169 g, davon 47 g für die Kiste |
+| Ohne eigene Akzentfarbe (`4-accents` bekommt das Filament der Bänder) | gut 7 h | 144 g |
+| Drucker mit zwei Düsen: Schwarz auf die zweite Düse legen | gut 5,5 h | 96 g |
+
+### Was man am Druck sieht
+
+- **Schichtstufen auf der Wölbung:** 0,12 statt 0,2 mm Schichthöhe macht sie feiner, kostet aber deutlich mehr Zeit (mit
+  zwei Düsen gut 9 statt 5,5 h). Variable Schichthöhe wirkt nur auf den gewählten Höhenbereich, dort aber auf Box und
+  Deckel.
+- **Raue Decke innen im Deckel:** Sie wird als Brücke frei in die Luft gedruckt (knapp 40 mm). Glatter werden sollte sie
+  mit Stützen „nur auf Druckplatte" und PETG als Trennschicht (oberer Z-Abstand 0). Laut Slicer kostet das bis zu 10 g
+  und 25 Minuten mehr; probegedruckt ist diese Variante nicht.
+- **Feine Linie rund um den Deckel, etwa 12 mm über dem Rand:** Auf dieser Höhe beginnt innen die flache Decke. Beim
+  Abkühlen zieht sie sich vermutlich etwas zusammen, und die Außenwand versetzt sich minimal. Ein kleiner Grat an der
+  Ecke lässt sich mit einem Messer abnehmen.
+
+Der Verschlusssteg in der Box ist ebenfalls eine Brücke (36 mm), er druckt ohne Stützen.
 
 ## Zusammenbau
 
@@ -87,7 +108,8 @@ Maße in Standardgröße: innen 75 × 45 mm, 27 mm bis zum Rand plus Deckelraum.
 ## Passung nachstellen
 
 Scharnier und Verschluss sind auf 0,4-mm-Düse und PLA ausgelegt und im Modell auf Kollisionen über den ganzen
-Öffnungsweg geprüft. Wie stramm sie am Ende sitzen, hängt von Drucker und Filament ab:
+Öffnungsweg geprüft. Ein Druck mit den Standardwerten passt. Wie stramm sie am Ende sitzen, hängt von Drucker und
+Filament ab:
 
 - Verschluss hält zu fest oder zu locker: `latch_bite` in Schritten von 0,1 ändern. Ganz ohne: `latch = false`.
 - Deckel klemmt am Scharnier: `play` auf 0,35 bis 0,4 erhöhen.
