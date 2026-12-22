@@ -37,7 +37,7 @@ Mehr dazu in [home-assistant/README.md](home-assistant/README.md).
 
 | Ordner | Worum es geht |
 |---|---|
-| [schatzkiste/](3d-print/schatzkiste/) | Parametrische Schatzkiste in OpenSCAD: mehrfarbig, ohne Stützen und Schrauben, Scharnierstift aus Filament |
+| [treasure-chest-4-colors/](3d-print/treasure-chest-4-colors/) | Parametrische Schatzkiste in OpenSCAD: mehrfarbig, ohne Stützen und Schrauben, Scharnierstift aus Filament |
 
 ## Änderungen
 

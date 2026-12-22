@@ -18,7 +18,7 @@ Parameter. Gedacht für Mehrfarbdruck mit einem Filamentwechsler (z. B. Bambu La
 
 | Datei | Inhalt |
 |---|---|
-| [schatzkiste.scad](schatzkiste.scad) | Das Modell mit allen Parametern |
+| [treasure-chest-4-colors.scad](treasure-chest-4-colors.scad) | Das Modell mit allen Parametern |
 | [stl/](stl/) | Fertige Druckdateien in Standardgröße, eine STL je Farbe, Box und Deckel nebeneinander |
 
 ## Drucken
@@ -27,7 +27,8 @@ Beschrieben ist der Weg über Bambu Studio; andere Slicer mit Mehrteil-Objekten 
 
 1. Alle vier Dateien aus `stl/` gleichzeitig ins Fenster ziehen und die Frage, ob sie als **ein Objekt mit
    mehreren Teilen** geladen werden sollen, mit Ja beantworten. Nur so bleiben die Teile passend zueinander.
-2. In der Objektliste jedem Teil ein Filament zuweisen: `1-grundfarbe`, `2-baender`, `3-motiv`, `4-akzente`.
+2. In der Objektliste jedem Teil ein Filament zuweisen: `1-body` (Grundfarbe), `2-straps` (Bänder, Schloss),
+   `3-motif` (Herz oder Stern), `4-accents` (Nieten, Schlüsselloch, inneres Motiv).
    Wer weniger Farben hat, gibt mehreren Teilen dasselbe Filament.
 3. Ausrichtung nicht ändern. Stützen aus, 0,2 mm Schichthöhe, 2 Wände und 15 % Füllung reichen.
 4. Für den Scharnierstift 45 mm Filament gerade abschneiden.
@@ -39,7 +40,7 @@ Zum Druck:
 - Im Deckel entsteht innen eine flache Decke als Brücke (knapp 40 mm), in der Box der Verschlusssteg als schmale
   Brücke (36 mm). Beides drucken übliche Drucker mit Bauteilkühlung ohne Stützen.
 - Bänder laufen über die ganze Höhe, deshalb wechselt der Drucker in fast jeder Schicht die Farbe. Das kostet Zeit
-  und Spülmaterial. Ohne Akzentfarbe (Teil `4-akzente` bekommt das Filament der Bänder) sind es deutlich weniger
+  und Spülmaterial. Ohne Akzentfarbe (Teil `4-accents` bekommt das Filament der Bänder) sind es deutlich weniger
   Wechsel.
 - Die Deckelwölbung zeigt oben Schichtstufen. Variable Schichthöhe im Slicer glättet sie.
 
@@ -53,7 +54,7 @@ durchschieben. In den drei Ösen der Box sitzt der Stift stramm, in den beiden d
 
 ## Anpassen
 
-`schatzkiste.scad` in [OpenSCAD](https://openscad.org/) öffnen (Fenster → Customizer). Eine aktuelle
+`treasure-chest-4-colors.scad` in [OpenSCAD](https://openscad.org/) öffnen (Fenster → Customizer). Eine aktuelle
 Entwicklungsversion rendert das Modell in Sekunden, die Version 2021.01 braucht deutlich länger.
 
 | Parameter | Bedeutung | Standard |
@@ -75,7 +76,7 @@ Für den Mehrfarbdruck `part` nacheinander auf `body`, `straps`, `motif` und `ac
 exportieren. Auf der Kommandozeile:
 
 ```
-openscad -o schatzkiste-1-grundfarbe.stl -D "part=\"body\"" schatzkiste.scad
+openscad -o treasure-chest-1-body.stl -D "part=\"body\"" treasure-chest-4-colors.scad
 ```
 
 Die Farbparameter (`body_color` …) wirken nur auf die Vorschau und auf den farbigen 3MF-Export, nicht auf STL.

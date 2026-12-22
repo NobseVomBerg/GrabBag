@@ -15,6 +15,9 @@ Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhäng
 - **3d-print:** Der Ordner steht jetzt unter CC BY-NC-SA 4.0 statt MIT (`3d-print/LICENSE`): Namensnennung, keine
   kommerzielle Nutzung, Weitergabe unter gleichen Bedingungen. Gewerbliche Nutzung, auch der Verkauf von Drucken,
   nur nach Absprache. Die Fassung aus Release 2026.12.0 bleibt unter MIT nutzbar. Am Modell ändert sich nichts.
+- **3d-print/treasure-chest-4-colors:** Umbenannt, bisher `3d-print/schatzkiste`. Das Skript heißt jetzt
+  `treasure-chest-4-colors.scad`, die Druckdateien `treasure-chest-1-body.stl`, `-2-straps`, `-3-motif` und
+  `-4-accents`, passend zu den Werten des Parameters `part`.
 
 ## 2026.12.0 (2026-12-22)
 

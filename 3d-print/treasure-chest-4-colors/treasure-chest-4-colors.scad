@@ -9,7 +9,7 @@
 // - snap latch: a flexible bar inside the front wall
 // - up to four colours: body, straps, motif, accents
 //
-// Source and instructions: https://github.com/NobseVomBerg/GrabBag (folder 3d-print/schatzkiste)
+// Source and instructions: https://github.com/NobseVomBerg/GrabBag (folder 3d-print/treasure-chest-4-colors)
 
 /* [Size] */
 // Outer width (X)
