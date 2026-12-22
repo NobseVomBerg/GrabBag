@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2026 NobseVomBerg
+// License: https://creativecommons.org/licenses/by-nc-sa/4.0/
+// Commercial use, including selling prints, only with separate permission.
 //
 // Parametric treasure chest for multi-colour printing
 // - prints without supports: box upright, lid with the open side on the bed

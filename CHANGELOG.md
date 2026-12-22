@@ -6,6 +6,16 @@ kopiert hat, sieht so, ob sich daran etwas getan hat.
 Releases heißen nach Jahr, Monat und laufender Nummer (`2026.11.0`) und bündeln die Einträge seit dem letzten
 Release. Die Nummer sagt nichts über Kompatibilität: Die Ordner sind unabhängig voneinander.
 
+## Unveröffentlicht
+
+### 2026-12-22
+
+#### Geändert
+
+- **3d-print:** Der Ordner steht jetzt unter CC BY-NC-SA 4.0 statt MIT (`3d-print/LICENSE`): Namensnennung, keine
+  kommerzielle Nutzung, Weitergabe unter gleichen Bedingungen. Gewerbliche Nutzung, auch der Verkauf von Drucken,
+  nur nach Absprache. Die Fassung aus Release 2026.12.0 bleibt unter MIT nutzbar. Am Modell ändert sich nichts.
+
 ## 2026.12.0 (2026-12-22)
 
 ### 2026-12-22

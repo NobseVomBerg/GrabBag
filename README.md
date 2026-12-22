@@ -48,6 +48,9 @@ Größere Stände gibt es als [Releases](https://github.com/NobseVomBerg/GrabBag
 ## Lizenz
 
 [MIT](LICENSE): Kopieren, ändern, weitergeben — alles erlaubt, solange
-der Copyright- und Lizenzhinweis mitkommt. Ohne Gewähr. Ausnahme:
-`home-assistant/sungrow-modbus/` steht zusätzlich unter der MIT-Lizenz
-des Originalautors ([LICENSE-mkaiser](home-assistant/sungrow-modbus/LICENSE-mkaiser)).
+der Copyright- und Lizenzhinweis mitkommt. Ohne Gewähr. Ausnahmen:
+
+- `3d-print/` steht unter [CC BY-NC-SA 4.0](3d-print/LICENSE): Namensnennung, keine kommerzielle Nutzung,
+  Weitergabe unter gleichen Bedingungen. Gewerbliche Nutzung nur nach Absprache.
+- `home-assistant/sungrow-modbus/` steht zusätzlich unter der MIT-Lizenz
+  des Originalautors ([LICENSE-mkaiser](home-assistant/sungrow-modbus/LICENSE-mkaiser)).
